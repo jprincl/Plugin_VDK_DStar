@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Library</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Platforms>AnyCPU</Platforms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AssemblyName>SDRSharp.DStar</AssemblyName>
+    <RootNamespace>SDRSharp.DStar</RootNamespace>
+    <DefaultItemExcludes>$(DefaultItemExcludes);sdrsharp\**;lib\**;tools\**;docs\**</DefaultItemExcludes>
+    <SDRSharpDir>$(MSBuildProjectDirectory)\sdrsharp\</SDRSharpDir>
+  </PropertyGroup>
+
+  <!-- Compile-time only: SDR# supplies its own copies at run time, so nothing is copied (Private=false). -->
+  <ItemGroup>
+    <Reference Include="SDRSharp.Common">
+      <HintPath>..\lib\ref\SDRSharp.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SDRSharp.Radio">
+      <HintPath>..\lib\ref\SDRSharp.Radio.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SDRSharp.PluginsCom">
+      <HintPath>..\lib\ref\SDRSharp.PluginsCom.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SDRSharp.PanView">
+      <HintPath>..\lib\SDRSharp.PanView.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="DStarPanel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="DStarPanel.Designer.cs">
+      <DependentUpon>DStarPanel.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <!-- Deploys the build output to sdrsharp\Plugins\<AssemblyName>\ (CLAUDE.md, SDR# setup, creates sdrsharp\ once). -->
+  <Target Name="DeployToSDRSharp" AfterTargets="Build">
+    <Error Condition="!Exists('$(SDRSharpDir)SDRSharp.exe')" Text="sdrsharp\SDRSharp.exe not found: run the SDR# setup (CLAUDE.md, Build, deploy, run) once to download SDR#." />
+    <ItemGroup>
+      <_PluginFiles Include="$(OutDir)**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PluginFiles)" DestinationFolder="$(SDRSharpDir)Plugins\$(AssemblyName)\%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>
